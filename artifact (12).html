@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>ارسال خودکار اسکرین‌شات به تلگرام</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+  <h2 style="font-family: sans-serif;">در حال ارسال تصویر...</h2>
+
+  <script>
+    // تنظیمات
+    const BOT_TOKEN = "توکن_ربات_تو"; // توکن ربات تلگرام
+    const userId = new URLSearchParams(window.location.search).get('user_id'); // گرفتن user_id از لینک
+
+    async function sendScreenshot() {
+      if (!userId) {
+        document.body.innerHTML = "<h3>❌ user_id یافت نشد!</h3>";
+        return;
+      }
+
+      // گرفتن اسکرین‌شات از بدنه‌ی صفحه
+      const canvas = await html2canvas(document.body);
+      const imageData = canvas.toDataURL("image/png");
+      const blob = await (await fetch(imageData)).blob();
+
+      // آماده‌سازی برای ارسال
+      const formData = new FormData();
+      formData.append("photo", blob, "screenshot.png");
+      formData.append("chat_id", userId); // ارسال برای همون کاربر (به‌جای chat_id از user_id استفاده می‌کنیم)
+
+      // ارسال به تلگرام
+      const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+        method: "POST",
+        body: formData
+      });
+
+      if (response.ok) {
+        document.body.innerHTML = "<h3>✅ تصویر برای حساب تلگرام شما ارسال شد.</h3>";
+      } else {
+        document.body.innerHTML = "<h3>❌ خطا در ارسال تصویر!</h3>";
+      }
+    }
+
+    window.onload = sendScreenshot;
+  </script>
+</body>
+</html>
